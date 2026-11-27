@@ -60,10 +60,13 @@ button.on{background:#4c1d95;color:#fff;border-color:#7c3aed}#bplay{min-width:10
 #modal h2{font-size:16px;margin:4px 0 8px}#modal h3{font-size:13.5px;margin:14px 0 4px;color:#fff}
 #modal code{background:#141d2e;padding:1px 5px;border-radius:4px;font-size:12px}
 #bpu{display:none}
+#aulas{margin:7px 0 2px;font-size:11.3px;color:var(--muted);line-height:1.5}#aulas:empty{display:none}
+#aulas .al{font:inherit;font-size:11px;margin:2px 3px 2px 0;padding:2px 7px;border-radius:999px;background:transparent;border:1px solid currentColor;cursor:pointer;opacity:.45}
+#aulas .al.on{opacity:1;background:rgba(255,255,255,.06)}#aulas a{color:var(--accent)}#aulas .ir{font-weight:700}
 @media (max-width:900px){#lado{display:none;top:auto;bottom:140px;right:12px;left:12px;width:auto;max-height:40vh}#lado.abierto{display:block}#bpu{display:inline-block}#graf canvas,#graft{display:none}#graf{bottom:96px}#top{max-height:38vh;min-height:0}}
 </style></head><body>
 <canvas id="c" aria-label="Bosque de razonamientos de las partes"></canvas>
-<div class="panel" id="top"><h1 id="ttl"></h1><div class="sub" id="sub"></div>
+<div class="panel" id="top"><h1 id="ttl"></h1><div class="sub" id="sub"></div><div id="aulas"></div>
 <div id="ronda"></div><div id="puente"></div><div id="enun" class="vacio"></div><ol id="pasos"></ol></div>
 <div class="panel" id="lado"></div>
 <div class="panel" id="graf"><div class="t" id="bart"></div><div id="barras"></div><div class="t" id="graft" style="margin-top:6px"></div><canvas id="gc" width="820" height="192"></canvas></div>
@@ -282,8 +285,18 @@ $('sl').oninput=e=>{playing=false;const v=+e.target.value;if(v===0)ir(-1,0);else
 $('vel').onchange=e=>{speed=+e.target.value;};
 $('brot').onclick=()=>{autoRot=!autoRot;renderCtrl();};
 $('bpu').onclick=()=>{$('lado').classList.toggle('abierto');};
+/* ---------- aulas (enmienda 10): cambiar de combinación de alumnos ---------- */
+const TODOS=[['Noa','#f5a524',['autismo','autism']],['Ariel','#f472b6',['síndrome de Down','Down syndrome']],['Sasha','#38bdf8',['TDAH','ADHD']],['Alex','#34d399',['sin diagnóstico','no diagnosis']]];
+const AULA=D.aula?new Set(D.aula.act):null;let ASEL=AULA?new Set(AULA):null;
+const pagina=S=>{const xs=TODOS.map(t=>t[0]).filter(a=>S.has(a));return xs.length===4?'busqueda.html':'busqueda_'+xs.map(a=>a.toLowerCase()).join('-')+'.html';};
+function renderAulas(){const E=$('aulas');if(!AULA||D.caso!=='dua'){E.innerHTML='';return;}
+ const igual=ASEL.size===AULA.size&&[...ASEL].every(a=>AULA.has(a));
+ E.innerHTML=`<b>${L('Alumnos en el aula','Students in the class')}:</b><br>`+TODOS.map(([a,c,d])=>`<button type="button" class="al${ASEL.has(a)?' on':''}" style="color:${c}" data-a="${a}">${a} · ${lang==='es'?d[0]:d[1]}</button>`).join('')+
+  '<br>'+(igual?`<i>${L('Es el aula que estás viendo. Tocá un alumno para sacarlo o sumarlo.','This is the class you are viewing. Tap a student to remove or add them.')}</i>`:ASEL.size<2?`<i>${L('Elegí al menos dos alumnos: la estrategia ideal se busca para un aula compartida.','Choose at least two students: the ideal strategy is searched for a shared class.')}</i>`:`<a class="ir" href="${pagina(ASEL)}">${L('Ver la búsqueda de esa aula →','See the search for that class →')}</a>`)+
+  ` · <a href="index.html">${L('← Mapa del aula','← Class map')}</a>`;
+ E.querySelectorAll('.al').forEach(b=>b.onclick=()=>{const a=b.dataset.a;ASEL.has(a)?ASEL.delete(a):ASEL.add(a);renderAulas();});}
 function titulo(){document.documentElement.lang=lang;document.title=L('PN · cómo se busca la propuesta externa','PN · how the external proposal is searched')+' · '+T('titulo');}
-$('blang').onclick=()=>{$('barras').innerHTML='';lang=lang==='es'?'en':'es';try{localStorage.setItem('pnBusqLang',lang);}catch(e){}titulo();makeLabels();render();};
+$('blang').onclick=()=>{$('barras').innerHTML='';lang=lang==='es'?'en':'es';try{localStorage.setItem('pnBusqLang',lang);}catch(e){}titulo();makeLabels();renderAulas();render();};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key===' '){e.preventDefault();$('bplay').click();}else if(e.key==='ArrowRight')$('bns').click();else if(e.key==='ArrowLeft')$('bps').click();else if(e.key==='Escape')$('modal').hidden=true;});
 /* ---------- guía ---------- */
 $('bguia').onclick=()=>{const Mo=$('modal');Mo.hidden=false;const p=T('parte'),ps=T('partes');
@@ -332,6 +345,6 @@ function frame(now){requestAnimationFrame(frame);
   else if(ri<NR){if(st===1||st===3){const np=Math.min(1,e/(d*0.8));if(np-prog>0.03||(np===1&&prog<1)){prog=np;renderTop();if(st===3)renderBarras();}}if(e>d)sig();}
   else playing=false;}
  if(autoRot)rotY+=0.002;camUpd();paint(now);renderer.render(scene,camera);}
-addEventListener('resize',resize);resize();makeLabels();titulo();render();requestAnimationFrame(frame);
+addEventListener('resize',resize);resize();makeLabels();titulo();renderAulas();render();requestAnimationFrame(frame);
 })();
 </script></body></html>
