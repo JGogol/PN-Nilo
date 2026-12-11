@@ -204,7 +204,7 @@ function detalle(r,i){
 }
 function renderTop(){
  $('ttl').textContent=L('PN · cómo se busca la propuesta externa','PN · how the external proposal is searched');
- $('sub').innerHTML=`${T('titulo')} · ${T('corrida')}. `+L('Todo lo que se ve sale del registro de la corrida, recalculado paso a paso.','Everything shown comes from the run log, recomputed step by step.');
+ $('sub').innerHTML=`${T('titulo')} · ${T('corrida')}. `+L('Todo lo que se ve sale del registro de la corrida, recalculado paso a paso.','Everything shown comes from the run log, recomputed step by step.')+'<br><span style="color:#fbbf24">'+L('Aviso (11-dic-2026): esta página muestra la búsqueda tal como se corrió, con un solo juez de inferencia. Desde la enmienda 12 cada vínculo exige dos jueces (juez 1 y juez 2 ≥ 0,55): con dos, la frase de control queda en 0 o casi 0, los porcentajes bajan y el mejor enunciado puede ser otro.','Notice (11 Dec 2026): this page shows the search as it was run, with a single inference judge. Since amendment 12 every link requires two judges (judge 1 and judge 2 ≥ 0.55): with two, the control sentence drops to 0 or almost 0, the percentages fall and the best statement may change.')+'</span>';
  const RO=$('ronda'),PZ=$('puente'),EN=$('enun'),PS=$('pasos');
  if(ri<0){RO.textContent=L('Antes de empezar','Before starting');PZ.innerHTML='';EN.className='vacio';EN.textContent=L('Todavía no hay propuesta.','No proposal yet.');
   const filtro=D.val?L(' que valen la pena alcanzar (buscado con buscado, o con neutro)',' that are worth reaching (sought with sought, or with neutral)'):L(' que no dejan a ningún '+T('parte')+' afuera',' that leave no '+T('parte')+' out');
